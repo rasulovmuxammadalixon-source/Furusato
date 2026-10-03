@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import mongoose from "mongoose";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { User } from "../src/models/User.model";
 import { MenuCategory } from "../src/models/MenuCategory.model";
 import { MenuItem } from "../src/models/MenuItem.model";
