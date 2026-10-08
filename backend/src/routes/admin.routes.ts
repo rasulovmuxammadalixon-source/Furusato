@@ -15,6 +15,13 @@ import {
 } from "../schemas/reservation.schema";
 
 import {
+  listReviewsAdminHandler,
+  updateReviewHandler,
+  deleteReviewHandler,
+} from "../controllers/review.controller";
+import { listReviewsQuerySchema, updateReviewSchema } from "../schemas/review.schema";
+
+import {
   listMenuItemsAdminHandler,
   listCategoriesAdminHandler,
   createMenuItemHandler,
@@ -74,6 +81,15 @@ router.delete(
   validate({ params: idParamSchema }),
   deleteReservationHandler
 );
+
+// Reviews
+router.get("/reviews", validate({ query: listReviewsQuerySchema }), listReviewsAdminHandler);
+router.patch(
+  "/reviews/:id",
+  validate({ params: idParamSchema, body: updateReviewSchema }),
+  updateReviewHandler
+);
+router.delete("/reviews/:id", validate({ params: idParamSchema }), deleteReviewHandler);
 
 // Menu items
 router.get("/menu", validate({ query: adminMenuListQuerySchema }), listMenuItemsAdminHandler);

@@ -150,12 +150,17 @@ Base URL: `/api`
 | GET | `/restaurant` | Restaurant info |
 | GET | `/gallery` | Published gallery items |
 | POST | `/reservations` | Create a reservation (rate-limited) |
+| GET | `/reviews?page=&limit=` | Approved reviews + `summary { average, count, distribution }` |
+| POST | `/reviews` | Submit a review `{ name, rating 1-5, comment 10-600 }` → stored as `PENDING` (rate-limited: 5/hour/IP) |
 | POST | `/auth/login` | Admin login (rate-limited) |
 
 ### Admin (JWT, role `ADMIN`, header `Authorization: Bearer <token>`)
 
 | Method | Path |
 |---|---|
+| GET | `/admin/reviews?status=&rating=&page=&limit=` — list + `summary.counts` per status |
+| PATCH | `/admin/reviews/:id` — body `{ "status": "APPROVED"\|"HIDDEN"\|"PENDING", "reply": "..." }` |
+| DELETE | `/admin/reviews/:id` |
 | GET | `/admin/reservations?status=&date=&page=&limit=` |
 | PATCH | `/admin/reservations/:id` — body `{ "status": "CONFIRMED" }` (`PENDING`, `CONFIRMED`, `CANCELLED`, `COMPLETED`) |
 | DELETE | `/admin/reservations/:id` |
@@ -263,7 +268,10 @@ Passwords are hashed with bcrypt and never stored or logged in plain text.
 
 1. Create a bot with [@BotFather](https://t.me/BotFather), copy the token into `TELEGRAM_BOT_TOKEN`.
 2. Get the admin chat/group ID (e.g. via `@userinfobot` or the bot's own `getUpdates`), put it in `TELEGRAM_ADMIN_CHAT_ID`.
-3. Every new reservation sends a formatted notification; a Telegram failure never blocks reservation creation — it's logged and swallowed.
+3. Open your bot in Telegram and press **Start** once (a bot cannot message you first). For a group: add the bot to it; the chat id starts with `-100`.
+4. Run `npm run telegram:test` — it sends one test message so you can confirm it works before going live.
+5. Every new reservation and every new review sends a notification; a Telegram failure never blocks the request — it's logged and swallowed.
+6. On Vercel set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` in the project's Environment Variables (the local `.env` is not deployed) and redeploy.
 
 ---
 

@@ -1,4 +1,4 @@
-// Admin API layer: JWT login plus CRUD for reservations, menu and gallery.
+// Admin API layer: JWT login plus CRUD for reservations, reviews, menu and gallery.
 // The token lives in sessionStorage (cleared when the tab closes). Any 401
 // from the backend clears it and sends the user back to the login page.
 
@@ -105,6 +105,48 @@ export async function updateReservationStatus(id, status) {
 
 export async function deleteReservation(id) {
   await adminRequest(`/admin/reservations/${id}`, { method: "DELETE" });
+}
+
+// ---- Reviews ----------------------------------------------------------------
+
+export const REVIEW_STATUSES = ["PENDING", "APPROVED", "HIDDEN"];
+
+function toAdminReview(raw) {
+  return {
+    id: raw.id,
+    name: raw.name,
+    rating: raw.rating,
+    comment: raw.comment,
+    reply: raw.reply || "",
+    status: raw.status,
+    createdAt: raw.createdAt,
+  };
+}
+
+/** -> { items, page, totalPages, total, counts: { PENDING, APPROVED, HIDDEN }, average } (newest first) */
+export async function listReviews({ status, rating, page = 1, limit = 20 } = {}) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (status) params.set("status", status);
+  if (rating) params.set("rating", String(rating));
+  const { data, pagination, summary } = await adminRequest(`/admin/reviews?${params}`);
+  return {
+    items: data.map(toAdminReview),
+    page: pagination.page,
+    totalPages: pagination.totalPages,
+    total: pagination.total,
+    counts: summary?.counts || {},
+    average: summary?.average || 0,
+  };
+}
+
+/** patch: { status?, reply? } - an empty reply removes the owner's answer. */
+export async function updateReview(id, patch) {
+  const { data } = await adminRequest(`/admin/reviews/${id}`, { method: "PATCH", body: patch });
+  return toAdminReview(data);
+}
+
+export async function deleteReview(id) {
+  await adminRequest(`/admin/reviews/${id}`, { method: "DELETE" });
 }
 
 // ---- Menu -------------------------------------------------------------------

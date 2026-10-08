@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "tsx scripts/seed.ts",
-    "seed:menu": "tsx scripts/seed-menu.ts"
+    "seed:menu": "tsx scripts/seed-menu.ts",
+    "telegram:test": "tsx scripts/test-telegram.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

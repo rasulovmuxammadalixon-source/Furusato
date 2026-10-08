@@ -14,6 +14,13 @@ import {
 
 const MAX_DAYS_AHEAD = 180;
 
+function withTimeout(promise: Promise<void>, ms: number): Promise<void> {
+  return Promise.race([
+    promise.catch(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, ms)),
+  ]);
+}
+
 export async function createReservation(input: CreateReservationInput) {
   // Store the calendar day as UTC midnight so the admin "date" filter matches.
   const day = new Date(input.date);
@@ -42,8 +49,10 @@ export async function createReservation(input: CreateReservationInput) {
     status: ReservationStatus.PENDING,
   });
 
-  // Fire-and-forget: a Telegram outage must never block reservation creation.
-  void notifyNewReservation(reservation);
+  // On serverless (Vercel) the function is frozen right after the response is
+  // sent, so a fire-and-forget request never finishes. Await it, but cap the
+  // wait so a Telegram outage can never block or fail the reservation.
+  await withTimeout(notifyNewReservation(reservation), 4000);
 
   return reservation;
 }
@@ -85,7 +94,7 @@ export async function updateReservationStatus(id: string, status: ReservationSta
     throw new ApiError(404, "Reservation not found", "NOT_FOUND");
   }
 
-  void notifyReservationStatusChange(updated);
+  await withTimeout(notifyReservationStatusChange(updated), 4000);
 
   return updated;
 }

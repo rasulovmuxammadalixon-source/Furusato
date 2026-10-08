@@ -5,6 +5,7 @@ import About from "@/components/About";
 import SignatureMenu from "@/components/SignatureMenu";
 import Experience from "@/components/Experience";
 import Gallery from "@/components/Gallery";
+import Reviews from "@/components/Reviews";
 import ReservationCTA from "@/components/ReservationCTA";
 import Location from "@/components/Location";
 import Footer from "@/components/Footer";
@@ -20,6 +21,7 @@ export default function HomePage() {
         <SignatureMenu />
         <Experience />
         <Gallery />
+        <Reviews />
         <ReservationCTA />
         <Location />
       </main>

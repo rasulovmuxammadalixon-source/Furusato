@@ -19,6 +19,13 @@ export const ReservationStatus = {
 } as const;
 export type ReservationStatus = (typeof ReservationStatus)[keyof typeof ReservationStatus];
 
+export const ReviewStatus = {
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  HIDDEN: "HIDDEN",
+} as const;
+export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus];
+
 export interface AuthUser {
   id: string;
   email: string;

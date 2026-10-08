@@ -36,6 +36,8 @@ it at build time.
 | Reservation form | `POST /reservations` (backend validates, saves, sends the Telegram message) |
 | `/admin/login` | `POST /auth/login` → JWT kept in `sessionStorage` |
 | `/admin/reservations` | `GET/PATCH/DELETE /admin/reservations` |
+| Homepage "Guest Reviews" block + write-a-review form | `GET /reviews`, `POST /reviews` (new reviews are `PENDING` until approved) |
+| `/admin/reviews` | `GET/PATCH/DELETE /admin/reviews` (approve / hide / reply / delete) |
 | `/admin/menu`, `/admin/gallery` | `GET/POST/PATCH/DELETE /admin/menu`, `/admin/gallery` |
 | Photo upload in the admin | `POST /admin/upload` (Cloudinary) |
 

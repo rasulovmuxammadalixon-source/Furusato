@@ -24,6 +24,18 @@ export const reservationRateLimiter = rateLimit({
   },
 });
 
+export const reviewRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many reviews submitted. Please try again later.",
+    error: "RATE_LIMITED",
+  },
+});
+
 export const globalRateLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
   max: 120,

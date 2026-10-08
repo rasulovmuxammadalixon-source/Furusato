@@ -82,3 +82,45 @@ export async function createReservation({ name, phone, date, time, guests, messa
   });
   return { ok: true, id: data.id };
 }
+
+// ---- Reviews ------------------------------------------------------------------
+
+function toReview(raw) {
+  return {
+    id: raw.id,
+    name: raw.name,
+    rating: raw.rating,
+    comment: raw.comment,
+    reply: raw.reply || "",
+    createdAt: raw.createdAt,
+  };
+}
+
+/**
+ * Approved reviews (newest first) plus the aggregate used for the headline score.
+ * -> { items, page, totalPages, total, summary: { average, count, distribution: {1..5} } }
+ */
+export async function getReviews({ page = 1, limit = 6 } = {}) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  const { data, pagination, summary } = await request(`/reviews?${params}`);
+  return {
+    items: data.map(toReview),
+    page: pagination?.page ?? page,
+    totalPages: pagination?.totalPages ?? 1,
+    total: pagination?.total ?? data.length,
+    summary: summary || { average: 0, count: 0, distribution: {} },
+  };
+}
+
+/**
+ * Submits a guest review. It is stored as PENDING and only shows up on the site
+ * once an admin approves it. `website` is a honeypot field (must stay empty).
+ * Rejects with ApiError (codes: VALIDATION_ERROR, RATE_LIMITED, NETWORK_ERROR, ...).
+ */
+export async function createReview({ name, rating, comment, website = "" }) {
+  const { data } = await request("/reviews", {
+    method: "POST",
+    body: { name: name.trim(), rating, comment: comment.trim(), website },
+  });
+  return { ok: true, id: data?.id };
+}

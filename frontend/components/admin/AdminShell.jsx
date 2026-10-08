@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { CalendarCheck, UtensilsCrossed, Images, LogOut, ExternalLink } from "lucide-react";
+import { CalendarCheck, Star, UtensilsCrossed, Images, LogOut, ExternalLink } from "lucide-react";
 import { getToken, logout } from "@/lib/adminApi";
 
 const navItems = [
   { href: "/admin/reservations", label: "Reservations", icon: CalendarCheck },
+  { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed },
   { href: "/admin/gallery", label: "Gallery", icon: Images },
 ];
